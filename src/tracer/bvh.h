@@ -60,6 +60,9 @@ class bvh {
       // std::cerr << "bucket index  " << bucket_index << "\t";
       // bucket_index = std::min(bucket_index, kNumBuckets - 1);
       buckets[bucket_index] = box_union(buckets[bucket_index], prim_box);
+      // TODO: We can weight the counts by the estimated cost of hitting 
+      // list[i] based on the material. Currently all object intersections are modeled
+      // to be of approximately equal cost.
       bucket_counts[bucket_index]++;
     }
   
@@ -86,6 +89,8 @@ class bvh {
     float min_cost = INFINITY;
     int min_cost_split = 0;
     for (int i = 0; i < kNumBuckets-1; ++i) {
+      // This cost calculation is based on the assumptions in PBR-book, that object intersections go through 2 virtual
+      // function interface calls. TODO: Revist this once the project matures.
       float cost = 0.125 + ((left_counts[i] * prefix_bounds[i].surface_area() + right_counts[i+1] * suffix_bounds[i+1].surface_area()) / bbox.surface_area());
       if (cost < min_cost) {
         min_cost = cost;
