@@ -72,9 +72,12 @@ add_executable(rt10            ${UTILS} src/examples/ray-tracing10.cc)
 add_executable(rt11            ${UTILS} src/examples/ray-tracing11.cc)
 target_link_libraries(rt11 PRIVATE Threads::Threads)
 
-# Final
+# Final Spheres Scene
 add_executable(rtfinal            ${UTILS} src/examples/ray-tracingfinal.cc)
 target_link_libraries(rtfinal PRIVATE Threads::Threads)
+
+# Adding new shapes :) 
+add_executable(rt12            ${UTILS} src/examples/ray-tracing12.cc)
 
 
 # Unit testing CMAKE part
