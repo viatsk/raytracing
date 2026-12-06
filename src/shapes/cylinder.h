@@ -8,7 +8,7 @@
 
 // All cylinders are currently z-axis-aligned
 // In order to make this usable I'd need to introduce coordinate
-// transformations and 
+// transformations and normal calculations
 class cylinder {
  public:
   cylinder(float radius, float zmin, float zmax) : radius_(radius), zmin_(zmin), zmax_(zmax) {}
@@ -58,16 +58,14 @@ class cylinder {
       }
     }
 
-    // t = dot((hit_p - point3(0, 0, zmin_)), origin);
-
 
     hit_record hit;
     hit.p = p_hit;
-    // TODO: normal? 
     hit.t = t_hit;
+    // TODO: normal is def wrong :/
     hit.normal = (r.at(t_hit)) / radius_;
     hit.attenuation = green; // default colour
-    hit.scattered = ray(p_hit, r.direction()); // currently unused
+    hit.scattered = ray(p_hit, r.direction()); // needs material interface
     hit.num_hit_tests = 1;
     return hit;
   }
