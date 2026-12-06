@@ -94,6 +94,7 @@ enable_testing()
 set(TEST_SOURCES
   tests/bound3_tests.cc
   tests/bvh_tests.cc
+  tests/mesh_tests.cc
 )
 
 add_executable(unit_tests 
