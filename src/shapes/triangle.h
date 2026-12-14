@@ -21,14 +21,14 @@ class triangle {
     vec3 edge2 = p2 - p0;
     const vec3 normal = cross(edge1, edge2);
     if (dot(normal, d) > 0) {
-      std::cerr << "e1\n";
+      // std::cerr << "e1\n";
       return {};
     }
 
     vec3 ray_cross_e2 = cross(d, edge2);
     float det = dot(edge1, ray_cross_e2);
     if (abs(det) < epsilon) {
-      std::cerr << "e2\n";
+      // std::cerr << "e2\n";
       return {}; // ray is parallel to triangle
     }
 
@@ -36,25 +36,27 @@ class triangle {
     vec3 s = origin - p0;
     float u = inv_det * dot(s, ray_cross_e2);
     if (u < -epsilon || ((u - 1) > epsilon)) {
-      std::cerr << "e3\n";
+      // std::cerr << "e3\n";
       return {}; // Ray passes outside edge2 bounds.
     }
     vec3 s_cross_e1 = cross(s, edge1);
     float v = inv_det * dot(d, s_cross_e1);
     if ((v < -epsilon) || (u + v - 1 > epsilon)){
-      std::cerr << "e4\n";
+      // std::cerr << "e4\n";
       return {}; // Ray passes outside edge1's bounds
     }
     float t = inv_det * dot(edge2, s_cross_e1);
-    if (t <= epsilon) {
-      std::cerr << "e5\n";
+    if (t <= epsilon || t >= closest_so_far) {
+      // std::cerr << "e5\n";
       return {};
     }
+
     hit_record hit;
     hit.p = r.at(t);
     hit.t = t;
     // TODO: normal is def wrong :/
-    hit.normal = triangle_mesh_->get_normal(triangle_index_);
+    hit.normal = unit_vector(normal);
+    // hit.normal = triangle_mesh_->get_normal(triangle_index_);
     hit.attenuation = green; // default colour
     hit.scattered = ray(r.at(t), r.direction()); // needs material interface
     hit.num_hit_tests = 1;
@@ -104,7 +106,7 @@ class triangle {
     hit.p = p_hit;
     hit.t = inverted_determinant * tscaled;
     // TODO: normal is def wrong :/
-    hit.normal = triangle_mesh_->get_normal(triangle_index_);
+    // hit.normal = triangle_mesh_->get_normal(triangle_index_);
     hit.attenuation = green; // default colour
     // hit.scattered = ray(p_hit, r.direction()); // needs material interface
     hit.num_hit_tests = 1;
