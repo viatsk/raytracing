@@ -44,7 +44,6 @@ I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook
       - Cool part: Implement interface concept using C++20 `contract`, `std::varient` and `std::visit` rather than inheriting from an abstract class
       - https://godbolt.org/z/h7Tn9axx7 vs using C++20 https://godbolt.org/z/E3vb5v1n8
   * [ ] Understand stratified sampling (?)
-  * [ ] Benchmark different ways of randomly generating unit spheres 
 
 ### Features 
   * [x] Factor out the camera implementation to debug the warped effect
@@ -55,10 +54,15 @@ I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook
   * [x] Anti-aliasing
   * [ ] Understand cosine normal sampling
   * [x] ~~Feature flag to disable reflectance in dielectric materials~~
-  * [ ] Cubes and exotic knots
-  * [ ] TRIANGLES? And strap on a mesh importer
+  * [x] Cubes and exotic knots
+  * [x] TRIANGLES? And strap on a mesh importer
   * [x] Defocus blur for more camera-like rendering
   * [x] ~~Parallel Rust implementation?~~
+  * [ ] Point light sources
+  * [ ] Texture mapping
+  * [ ] Move reflectance/refractance out of sphere.h and into the general primative interface
+  * [ ] Add more complex features to mesh rendering (like vertex normal indicies)
+    * [ ] Deprecate all shapes which are not triangles :-)
 
 ### Files
 The files in `src/examples` act as "checkpoints" along the journey to render 1001 spheres:
