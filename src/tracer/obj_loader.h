@@ -5,7 +5,7 @@
 #include <cstring>
 #include <stdio.h>
 
-// Helper function checks mesh-relative indecies and corrects for
+// Helper function checks mesh-relative indicies and corrects for
 // obj format starting it's vertex count at 1.
 auto to_zero_based = [](int idx, size_t count) -> int {
     return (idx < 0) ? (static_cast<int>(count) + idx) : (idx-1);
@@ -14,23 +14,33 @@ auto to_zero_based = [](int idx, size_t count) -> int {
 class obj_loader {
  public:
   obj_loader() {}
-  
-  // TODO: Make faster with fread + std::from_chars
+
   std::optional<mesh> mesh_from_file(const std::string& filename) {
     FILE* file_ptr = fopen(filename.c_str(), "r");
     if (!file_ptr) {
       std::cerr << "Error opening " << filename << "\n";
       return {};
     }
+    return mesh_from_file_ptr(file_ptr);
+  }
+
+  // TODO: Make faster with fread + std::from_chars
+  mesh mesh_from_file_ptr(FILE* file_ptr) {
     int num_vertices = 0;
 
     char line[1024];
-    while(fgets(line, sizeof(line), file_ptr) != NULL) {
-    if (strncmp(line, "v", 1) == 0) {
+    // First pass counts the number of each kind of vertex info
+    // so that we only allocate the size of the vectors once.
+    while(fgets(line, sizeof(line), file_ptr)) {
+      const char* p = line;
+      while (*p == ' ' || *p == '\t') {
+        ++p;
+      }
+      if (strncmp(p, "v", 1) == 0) {
         num_vertices++;
       }
+      // TODO: Also count vertex normals and vertex textures.
     }
-    std::cerr << "File " << num_vertices << "\n";
 
     std::vector<point3> verticies;
     verticies.reserve(num_vertices);
@@ -38,15 +48,20 @@ class obj_loader {
 
     rewind(file_ptr);
 
+    // Second pass populates the vertex and triangle sets.
     while(fgets(line, sizeof(line), file_ptr)) {
-      if (strncmp(line, "v", 1) == 0) {
+      const char* strp = line;
+      while (*strp == ' ' || *strp == '\t') {
+        ++strp;
+      }
+      if (strncmp(strp, "v", 1) == 0) {
         double x, y, z;
-        sscanf(line, "v %lf %lf %lf", &x, &y, &z);
+        sscanf(strp, "v %lf %lf %lf", &x, &y, &z);
         verticies.emplace_back(x, y, z);
         // std::cerr << "adding vertices " << x << " " << y << " " << z << "\n";
       }
-      if (strncmp(line, "f", 1) == 0) {
-        const char* p = line + 2; // Start right after "f"
+      if (strncmp(strp, "f", 1) == 0) {
+        const char* p = strp + 2; // Start right after "f"
         char vertex_string[64];
         int chars_read = 0;
 
@@ -73,8 +88,7 @@ class obj_loader {
           } else if (vert_count == 1) {
             previous_vertex = current_vertex;
           } else {
-            int_triplet triplet = {first_vertex, previous_vertex, current_vertex};
-            triangles.emplace_back(triplet);
+            triangles.emplace_back(first_vertex, previous_vertex, current_vertex);
             // std::cerr << "adding triplet " << first_vertex << " " << previous_vertex << " " << current_vertex << "\n";
             previous_vertex = current_vertex;
           } 

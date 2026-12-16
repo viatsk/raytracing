@@ -3,6 +3,13 @@
 #include "tracer/obj_loader.h"
 #include <gtest/gtest.h>
 
+FILE* make_tmp_file(const std::string& content) {
+  FILE* f = std::tmpfile();
+  std::fwrite(content.data(), 1, content.size(), f);
+  std::rewind(f);
+  return f;
+}
+
 // The simplest mesh is a triangle
 TEST(MeshTest, BasicTriangleMesh){
   point3 vertex1 = point3(0, 0, 0);
@@ -21,9 +28,7 @@ TEST(MeshTest, BasicTriangleMesh){
   // Assert that the triangle has the correct Bounds3
   triangle t(m, 0);
   ASSERT_EQ(t.bounding_box(), bounds3(vertex1, vertex2 + vertex3));
-
 }
-
 
 TEST(MeshTest, ObjLoaderTriangle){
   obj_loader loader;
@@ -35,13 +40,38 @@ TEST(MeshTest, ObjLoaderTriangle){
   ASSERT_EQ(m.get_triangle(0),  std::make_tuple(point3{0, 0, 0}, point3{1, 0, 0}, point3{0, 1, 0}));
 }
 
-TEST(MeshTest, ObjLoaderCube) {
+// Tests that faces are broken down into triangles correctly
+TEST(MeshTest, ObjLoaderQuad) {
   obj_loader loader;
-  auto maybe_mesh = loader.mesh_from_file("obj/cube.obj");
-  ASSERT_TRUE(maybe_mesh.has_value());
+  const std::string cube_data = R"(
+    v 0.0 0.0 0.0
+    v 1.0 0.0 0.0
+    v 1.0 1.0 0.0
+    v 0.0 1.0 0.0
 
-  mesh m = maybe_mesh.value();
-  ASSERT_EQ(m.num_triangles(), 12);
+    f 1 4 3 2
+  )";
+  FILE* tmpf = make_tmp_file(cube_data);
+  mesh m = loader.mesh_from_file_ptr(tmpf);
+  ASSERT_EQ(m.num_triangles(), 2);
+  // First triangle should be 1, 4, 3
+  ASSERT_EQ(m.get_triangle(0), std::make_tuple(point3{0, 0, 0}, point3{0, 1, 0}, point3{1, 1, 0}));
+  // Second triangle should be 1, 3, 2
+  ASSERT_EQ(m.get_triangle(1), std::make_tuple(point3{0, 0, 0}, point3{1, 1, 0}, point3{1, 0, 0}));
+}
+
+TEST(MeshTest, QuadWithTexturesAndNormals) {
+  obj_loader loader;
+  auto m = loader.mesh_from_file("obj/pentagon.obj");
+  ASSERT_EQ(m.value().num_triangles(), 16);
+}
+
+
+TEST(MeshTest, ComplexFile) {
+  obj_loader loader;
+  auto m = loader.mesh_from_file("obj/horse2.obj");
+  ASSERT_TRUE(m.has_value());
+  ASSERT_EQ(m.value().num_triangles(), 988);
 }
 
 // Complex formats
