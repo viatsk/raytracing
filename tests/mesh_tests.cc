@@ -60,6 +60,7 @@ TEST(MeshTest, ObjLoaderQuad) {
   ASSERT_EQ(m.get_triangle(1), std::make_tuple(point3{0, 0, 0}, point3{1, 1, 0}, point3{1, 0, 0}));
 }
 
+// TODO: Expand these tests
 TEST(MeshTest, QuadWithTexturesAndNormals) {
   obj_loader loader;
   auto m = loader.mesh_from_file("obj/pentagon.obj");

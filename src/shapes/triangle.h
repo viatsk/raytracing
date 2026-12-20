@@ -7,7 +7,7 @@
 #include "tracer/bounds3.h"
 #include "tracer/hit_record.h"
 
-constexpr float epsilon = std::numeric_limits<float>::epsilon();
+constexpr float epsilon = 0.0;
 
 class triangle {
  public:
@@ -20,10 +20,10 @@ class triangle {
     vec3 edge1 = p1 - p0;
     vec3 edge2 = p2 - p0;
     const vec3 normal = cross(edge1, edge2);
-    if (dot(normal, d) > 0) {
-      // std::cerr << "e1\n";
-      return {};
-    }
+    // TODO: Add backface culling
+    // if (dot(normal, d) > 0) {
+    //   return {};
+    // }
 
     vec3 ray_cross_e2 = cross(d, edge2);
     float det = dot(edge1, ray_cross_e2);
@@ -46,8 +46,8 @@ class triangle {
       return {}; // Ray passes outside edge1's bounds
     }
     float t = inv_det * dot(edge2, s_cross_e1);
-    if (t <= epsilon || t >= closest_so_far) {
-      // std::cerr << "e5\n";
+    if (/*t <= epsilon ||*/ t > closest_so_far) {
+    //   std::cerr << "e5\n";
       return {};
     }
 
@@ -60,6 +60,7 @@ class triangle {
     hit.attenuation = green; // default colour
     hit.scattered = ray(r.at(t), r.direction()); // needs material interface
     hit.num_hit_tests = 1;
+    // std::cerr << "returning HIT \n";
     return hit;
 
   }

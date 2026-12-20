@@ -19,6 +19,9 @@ static bounds3 bbox_list(const std::vector<hittable>& list) {
 }
 
 // Split Method: Surface Area Heuristic.
+// TODO: If we were to replace `hittable` with `triangle`,
+// bining cound be done based on the triangle centroid rather
+// than the bounding box centroid
 class bvh {
  public:
   bvh(std::vector<hittable> list) : bvh(list, bbox_list(list)) {} 
