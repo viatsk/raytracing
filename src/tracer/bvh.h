@@ -10,7 +10,7 @@
 constexpr int kNumBuckets = 4;
 const std::vector<colour> debug_palette = {red, green, blue};
 
-// Return union of all bounding boxes in liste
+// Return union of all bounding boxes in list
 static bounds3 bbox_list(const std::vector<hittable>& list) {
   return std::accumulate(list.begin(), list.end(),
         bounds3 {},[](bounds3 box, const hittable& s) {
