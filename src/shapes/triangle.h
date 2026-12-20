@@ -7,7 +7,7 @@
 #include "tracer/bounds3.h"
 #include "tracer/hit_record.h"
 
-constexpr float epsilon = std::numeric_limits<float>::epsilon();
+constexpr float epsilon = 0; // std::numeric_limits<float>::epsilon();
 
 class triangle {
  public:
