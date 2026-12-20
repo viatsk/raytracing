@@ -6,6 +6,9 @@
 
 int main() {
   world world;
+    // ground 
+  world.add(sphere(point3(0,-1000,-1), 1000, lambertian(light_green)));
+
   obj_loader loader;
   std::optional<mesh> m = loader.mesh_from_file("obj/horse2.obj");
   if (m.has_value()) {
@@ -15,14 +18,18 @@ int main() {
       world.add(triangle(m.value(), i));
     }
   }
-  world.make_bvh();
-  // world.render_aabbs(true);
 
-  // For humaoid tri: 
-  // camera cam(/*camera_centre_=*/point3(20, 0, 5), /*vfov_=*/90);
-  camera cam(/*camera_centre_=*/point3(0, 0, 35), /*vfov_=*/30);
-  cam.set_max_depth(1);
-  cam.set_colour_mode(ColourMode::NormalsOnly);
+  // Add a glass and a metal sphere adjacent to the horse
+  world.add(sphere(point3(4, 1, 0), 1.0, metallic(colour(0.7, 0.6, 0.5), 0.0)));
+  world.add(sphere(point3(4, 1, 4), 1.0, dielectric(1.5)));
+  world.add(sphere(point3(4, 1, 4), 0.9, dielectric(1.0/1.5)));
+
+  world.make_bvh();
+
+  camera cam(/*camera_centre_=*/point3(13, 2, 4), /*vfov_=*/45);
+  // horse 3: camera cam(/*camera_centre_=*/point3(0.4, 0.4, 0.2), /*vfov_=*/20, 16.0 / 9.0, 3840);
+  cam.set_max_depth(7);
+  cam.set_samples_per_pixel(50);
   cam.render(world);
 
   return 0;

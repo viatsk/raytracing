@@ -140,6 +140,7 @@ class camera {
   }
 
   // TODO: Implement camera pan
+  // TODO: Expose these as parameters
   point3 scene_centre   = point3(0,0,-1);  // Point camera is looking at.
   vec3   vup      = vec3(0,1,0);     // Camera-relative "up" direction.
 
@@ -170,7 +171,7 @@ class camera {
 
   ray_results ray_colour(const ray& r, int max_depth, const world& world) {
     if (!max_depth) {
-      return ray_results{white, 0};
+      return ray_results{black, 0};
     }
 
     std::optional<hit_record> record = world.hit(r, std::numeric_limits<double>::infinity());
