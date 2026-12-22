@@ -52,12 +52,9 @@ class triangle {
     hit.t = t;
     hit.normal = normal_san(r, normal);
     hit.inner_face = (hit.normal != normal) ? true : false;
-    hit.attenuation = green; // default colour
-    auto scatter_direction = hit.normal + random_unit_vector();
-    if (scatter_direction.near_zero()) {
-      scatter_direction = hit.normal;
-    }
-    hit.scattered = ray(hit.p, scatter_direction); // TODO: Move material interface.
+    auto [atten, scatter] = triangle_mesh_->get_mat().scatter(r, hit);
+    hit.attenuation = atten;
+    hit.scattered = scatter;
     hit.num_hit_tests = 1;
     return hit;
   }

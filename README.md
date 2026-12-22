@@ -59,7 +59,7 @@ I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook
   * [x] Defocus blur for more camera-like rendering
   * [x] ~~Parallel Rust implementation?~~
   * [ ] Texture mapping
-    * [ ] Move reflectance/refractance out of sphere.h and into the general primative interface
+    * [x] Move reflectance/refractance out of sphere.h and into the general primative interface
     * [ ] Add texture to materials classes
     * [ ] Add texture parsing to obj_parser
   * [ ] Improve obj_parser

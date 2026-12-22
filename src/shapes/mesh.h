@@ -1,6 +1,7 @@
 #ifndef MESH_H
 #define MESH_H
 
+#include "tracer/material.h"
 #include "tracer/vec3.h"
 
 #include <vector>
@@ -20,7 +21,8 @@ class mesh {
   : num_vertices_(vertices.size()),
   num_triangles_(triangles.size()),
   vertices_(std::move(vertices)),
-  triangles_(std::move(triangles)) {
+  triangles_(std::move(triangles)),
+  mat_(lambertian(green)) { // TODO: Have a logical default
     // TODO: Add vertex normals
   }
 
@@ -33,6 +35,10 @@ class mesh {
     return {vertices_[ix], vertices_[iy], vertices_[iz]};
   }
 
+  material get_mat() {
+    return mat_;
+  }
+
   int num_triangles() {
     return num_triangles_;
   }
@@ -42,7 +48,7 @@ class mesh {
   int num_vertices_;
   std::vector<point3> vertices_;
   std::vector<int_triplet> triangles_;
-
+  material mat_;
 };
 
 #endif

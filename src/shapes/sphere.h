@@ -22,18 +22,7 @@ vec3 normal_san(const ray& r, const vec3& outward_normal) {
     return (dot(r.direction(), outward_normal) < 0) ? outward_normal : -outward_normal;
 }
 
-template<typename T>
-concept HasScatterInterface = requires(T t) {
-    { t.scatter(std::declval<const ray&>(), std::declval<const hit_record&>()) } -> std::same_as<std::tuple<colour, ray>>;
-};
-
 class sphere {
-  // Enforce that material variants have scatter implemented
-  template<HasScatterInterface... Ts>
-  using scatter_variant = std::variant<Ts...>;
-
-  using material = scatter_variant<lambertian, metallic, dielectric>;
- 
  public:
   sphere(const point3& centre, double radius) : centre_(centre), radius_(radius), mat_(lambertian(colour(0.5, 0.5, 0.5))) {}
   sphere(const point3& centre, double radius, colour colour) : centre_(centre), radius_(radius), mat_(lambertian(colour)) {}
@@ -64,10 +53,7 @@ class sphere {
     hit.normal = normal_san(r, norm);
     hit.inner_face = (hit.normal != norm) ? true : false;
 
-    auto [atten, scatter] = std::visit(
-        [r, hit] (const auto& mat) { 
-          return mat.scatter(r, hit); 
-        }, mat_);
+    auto [atten, scatter] = mat_.scatter(r, hit);
     hit.attenuation = atten;
     hit.scattered = scatter;
     hit.num_hit_tests = 0;

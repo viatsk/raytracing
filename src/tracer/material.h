@@ -7,6 +7,12 @@
 #include "vec3.h"
 
 #include <tuple>
+#include <variant>
+
+template<typename T>
+concept HasScatterInterface = requires(T t) {
+    { t.scatter(std::declval<const ray&>(), std::declval<const hit_record&>()) } -> std::same_as<std::tuple<colour, ray>>;
+};
 
 vec3 reflect(const vec3& v, const vec3& n) {
     // This assumes the normal n is a unit vector.
@@ -94,5 +100,19 @@ class dielectric {
   }
 };
 
+template<HasScatterInterface... Ts>
+struct scatter_variant : std::variant<Ts...> {
+  using std::variant<Ts...>::variant;
+  using std::variant<Ts...>::operator=;
+
+ std::tuple<colour, ray> scatter(const ray& r_in, const hit_record& rec) const {
+  return std::visit(
+        [r_in, rec] (const auto& mat) {
+          return mat.scatter(r_in, rec);
+        }, static_cast<const std::variant<Ts...>&>(*this));
+  }
+};
+
+using material = scatter_variant<lambertian, metallic, dielectric>;
 
 #endif
