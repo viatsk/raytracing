@@ -58,11 +58,15 @@ I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook
   * [x] TRIANGLES? And strap on a mesh importer
   * [x] Defocus blur for more camera-like rendering
   * [x] ~~Parallel Rust implementation?~~
-  * [ ] Point light sources
   * [ ] Texture mapping
-  * [ ] Move reflectance/refractance out of sphere.h and into the general primative interface
-  * [ ] Add more complex features to mesh rendering (like vertex normal indicies)
-    * [ ] Deprecate all shapes which are not triangles :-)
+    * [ ] Move reflectance/refractance out of sphere.h and into the general primative interface
+    * [ ] Add texture to materials classes
+    * [ ] Add texture parsing to obj_parser
+  * [ ] Improve obj_parser
+    * [ ] Have it generate separate meshes for each named object
+  * [ ] Coordinate system transformations for meshes (so not everything is at the centre)
+  * [ ] Add more complex features to mesh rendering (like vertex normals)
+    * [ ] Deprecate all shapes which are not triangle
 
 ### Files
 The files in `src/examples` act as "checkpoints" along the journey to render 1001 spheres:
@@ -79,6 +83,7 @@ The files in `src/examples` act as "checkpoints" along the journey to render 100
 - [rt10] renders all three materials in one scene
 - [rt11] does the same with a slighly more abnormal sphere distribution
 - [rtfinal] generates 900 little spheres and 2 big ones
+- [rt12] generates a scene with a horse and two spheres
 
 The spheres will be improving.
 
