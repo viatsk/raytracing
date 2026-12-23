@@ -8,7 +8,6 @@
 #include "tracer/vec3.h"
 
 #include <optional>
-#include <variant>
 
 // This should be used to set the hit record normal vector
 // If the dot product of the ray and outward normal is positive,

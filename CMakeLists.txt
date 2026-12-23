@@ -33,6 +33,7 @@ set ( UTILS
   src/shapes/sphere.h
   # TODO make a MATERIALS set
   src/tracer/material.h
+  src/tracer/texture.h
 )
 
 set ( PROJ_MATRIX_CAMERA

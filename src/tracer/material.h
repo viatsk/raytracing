@@ -3,10 +3,13 @@
 
 #include "colour.h"
 #include "hit_record.h"
+#include "texture.h"
 #include "ray.h"
 #include "vec3.h"
 
+#include <concepts>
 #include <tuple>
+#include <utility>
 #include <variant>
 
 template<typename T>
@@ -22,7 +25,8 @@ vec3 reflect(const vec3& v, const vec3& n) {
 
 class lambertian {
  public:
-  lambertian(const colour& albedo) : albedo_(albedo) {}
+  lambertian(const colour& albedo) : tex_(solid(albedo)) {}
+  lambertian(const texture& tex) : tex_(tex) {}
 
   // TODO: Implement cosine normal sampling, I think.
   std::tuple<colour, ray> scatter(const ray& r_in, const hit_record& rec) const {
@@ -31,12 +35,12 @@ class lambertian {
       // Catch degenerate scatter direction
       if (scatter_direction.near_zero())
           scatter_direction = rec.normal;
-
-      return std::make_tuple(albedo_, ray(rec.p, scatter_direction));
+      // TODO: Use specific coordinates
+      return std::make_tuple(tex_.value(0, 0, rec.p), ray(rec.p, scatter_direction));
   }
 
  private:
-  colour albedo_;
+  texture tex_;
 };
 
 class metallic {
