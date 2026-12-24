@@ -5,6 +5,14 @@
 #include <cstring>
 #include <stdio.h>
 
+#include <unordered_map>
+
+// struct mesh_info {
+//   std::string name = "unknown";
+//   int num_vertices = 0;
+// };
+
+
 // Helper function checks mesh-relative indicies and corrects for
 // obj format starting it's vertex count at 1.
 auto to_zero_based = [](int idx, size_t count) -> int {
@@ -14,6 +22,37 @@ auto to_zero_based = [](int idx, size_t count) -> int {
 class obj_loader {
  public:
   obj_loader() {}
+
+  std::unordered_map<std::string, texture> textures_from_file(const std::string& filename) {
+    std::unordered_map<std::string, texture> texture_map;
+    FILE* file_ptr = fopen(filename.c_str(), "r");
+    if (!file_ptr) {
+      std::cerr << "Error opening " << filename << "\n";
+      return {};
+    }
+    char line[512];
+    char name_buf[256];
+    std::string current_name;
+    while (fgets(line, sizeof(line), file_ptr)) {
+      char* p = line;
+      while (*p == ' ' || *p == '\t') {
+          p++;
+      }
+      if (sscanf(p, "newmtl %255[^\r\n]", name_buf) == 1) {
+        current_name = name_buf;
+        texture_map.insert_or_assign(current_name, solid(green)); // Debug colour
+      }
+      else if (!current_name.empty()) {
+        float r = 0.0f, g = 0.0f, b = 0.0f;
+        if (sscanf(p, "Kd %f %f %f", &r, &g, &b) == 3) {
+          texture_map.insert_or_assign(current_name, solid(colour(r, g, b)));
+        }
+      }
+    }
+
+    fclose(file_ptr);
+    return texture_map;
+  }
 
   std::optional<mesh> mesh_from_file(const std::string& filename) {
     FILE* file_ptr = fopen(filename.c_str(), "r");
@@ -31,11 +70,30 @@ class obj_loader {
     char line[1024];
     // First pass counts the number of each kind of vertex info
     // so that we only allocate the size of the vectors once.
+    // TODO: Count the number of objects and the mtllibs
+    // std::vector<struct_info> objects;
+    std::unordered_map<std::string, texture> all_textures;
+    char namebuff[64];
     while(fgets(line, sizeof(line), file_ptr)) {
       const char* p = line;
       while (*p == ' ' || *p == '\t') {
         ++p;
       }
+
+      if (strncmp(p, "mtllib ", 7) == 0) {
+        p += 7; // Skip "mtllib "
+        int chars_read = 0;
+        while (sscanf(p, "%255s%n", namebuff, &chars_read) == 1) {
+          all_textures.merge(textures_from_file(namebuff));
+          p += chars_read; // Advance pointer to the next filename
+        }
+      }
+
+      if (sscanf(p, "o %63[^\r\n]", namebuff) == 1) {
+        // TODO: Set up the structures we need to make
+        // multiple meshes
+      }
+
       if (strncmp(p, "v", 1) == 0) {
         num_vertices++;
       }

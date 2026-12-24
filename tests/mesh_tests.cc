@@ -30,6 +30,7 @@ TEST(MeshTest, BasicTriangleMesh){
   ASSERT_EQ(t.bounding_box(), bounds3(vertex1, vertex2 + vertex3));
 }
 
+// TODO: Split out ObjLoaderTests
 TEST(MeshTest, ObjLoaderTriangle){
   obj_loader loader;
   auto maybe_mesh = loader.mesh_from_file("obj/triangle.obj");
@@ -74,6 +75,18 @@ TEST(MeshTest, ComplexFile) {
   ASSERT_TRUE(m.has_value());
   ASSERT_EQ(m.value().num_triangles(), 988);
 }
+
+TEST(MeshTest, TextureTest) {
+  obj_loader loader;
+  std::unordered_map<std::string, texture> texts = loader.textures_from_file("obj/horse2.mtl");
+
+  ASSERT_EQ(texts.size(), 3);
+  for (const auto& mat_name : {"Black", "Fell", "PferdBrown"}) {
+    auto it = texts.find(mat_name);
+    ASSERT_NE(it, texts.end()) << "Missing material: " << mat_name;
+  }
+}
+
 
 // Complex formats
 
