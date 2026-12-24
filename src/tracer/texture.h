@@ -14,14 +14,14 @@ concept HasValueInterface = requires(T t) {
 };
 
 class solid {
-  public:
-    solid(const colour& albedo) : albedo(albedo) {}
-    colour value(const double& u, double v, const point3& p) const {
-        return albedo;
-    }
+ public:
+  solid(const colour& albedo) : albedo(albedo) {}
+  colour value(const double& u, double v, const point3& p) const {
+    return albedo;
+  }
 
-  private:
-    colour albedo;
+ private:
+  colour albedo;
 };
 
 class check {
@@ -46,8 +46,8 @@ struct texture_variant : std::variant<Ts...> {
   using std::variant<Ts...>::variant;
   using std::variant<Ts...>::operator=;
 
- colour value(const double& u, const double& v, const point3& p) const {
-  return std::visit(
+  colour value(const double& u, const double& v, const point3& p) const {
+    return std::visit(
         [u, v, p] (const auto& tex) {
           return tex.value(u, v, p);
         }, static_cast<const std::variant<Ts...>&>(*this));
