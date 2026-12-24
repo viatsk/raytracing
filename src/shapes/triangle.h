@@ -26,7 +26,7 @@ class triangle {
     vec3 edge1 = p1 - p0;
     vec3 edge2 = p2 - p0;
     const vec3 normal = unit_vector(cross(edge1, edge2));
-    // TODO: Add backface culling
+    // TODO: Add backface culling (depends on consistent triangle winding order)
     // if (dot(normal, d) > 0) {
     //   return {};
     // }
@@ -63,53 +63,6 @@ class triangle {
     hit.scattered = scatter;
     hit.num_hit_tests = 1;
     return hit;
-  }
-  
-  std::optional<hit_record> hit_debg(const ray& r, double closest_so_far) const {
-    const auto& [p0, p1, p2] = triangle_mesh_->get_triangle(triangle_index_);
-    // To simplify the calculation, we want to translate the triangle coordinates
-    // into ray-coordinate space (ie, to )
-
-    // TODO!
-
-    // Define a series of edge vectors
-    float e0 = p1.x() * p2.y() - p1.y() * p2.x();
-    float e1 = p2.x() * p0.y() - p2.y() * p0.x();
-    float e2 = p0.x() * p1.y() - p0.y() * p1.x();
-
-    // If the signes of the edge functions differ, then the point (0, 0)
-    // is not on the same side of all three edges and therefore is outside the triangle.
-    if ((e0 < 0 || e1 < 0 || e2 < 0) && (e0 > 0 || e1 > 0 || e2 > 0)) {
-      return {};
-    }
-    // If the ray is approaching edge-on, then there is no intersection.
-    float determinant = e0 + e1 + e2;
-    if (determinant == 0) {
-      return {};
-    }
-    float Sz = 1 / r.direction().z();
-    float tscaled = e0 * p0.z() + e1 * p1.z() + e2 * p2.z();
-    // if (determinant < 0 && tscaled >=0) {
-    //   return {};
-    // }
-    // if (determinant > 0 && tscaled <0) {
-    //   return {};
-    // }
-
-    // Okay, attempt to compute barycentric coordinates and intersection pt.
-    float inverted_determinant = 1.0 / determinant;
-    float b0 = e0 * inverted_determinant;
-    float b1 = e1 * inverted_determinant;
-    float b2 = e2 * inverted_determinant;
-    auto p_hit = b0 * p0 + b1 * p1 + b2 * p2;
-    hit_record hit;
-    hit.p = p_hit;
-    hit.t = inverted_determinant * tscaled;
-    hit.attenuation = green; // default colour
-    // hit.scattered = ray(p_hit, r.direction()); // needs material interface
-    hit.num_hit_tests = 1;
-    return hit;
-
   }
 
   bounds3 bounding_box() const {
