@@ -1,13 +1,21 @@
 Ray Tracing (ongoing)
 ====================================================================================================
 
-This is my raytracer implementation based on the "Ray Tracing In One Weekend" series and other references I found online. 
+This is my raytracer implementation based on the "Ray Tracing In One Weekend" series, the Physically Based Rendering textbook, and other references I found online.
+
+### Latest: Mesh import works
+
+![foo][outrt12]
+
+Mesh import works (ignoring vertex normals and a few other features). Texture mapping remains very primative (solid colours only).
+
 
 ### Bound Volume Hierarchies w/ Surface Area Heuristic
 
 ![foo][bvhexample]
 
 [bvhexample]: out/rt11DRAWNBVHBETTER.jpg
+Bound Volume Hierarchies enable fast scene traversal.
 
 ### Metallic Spheres:
 
@@ -31,6 +39,8 @@ This is my raytracer implementation based on the "Ray Tracing In One Weekend" se
 | ![foo][out6_far] | ![RT The Next Week][out6_near] | ![foo][out6_side] | ![RT The Next Week][out6_top_left] |
 |:----------------------------:|:---------------------------:|:----------------------------:|:---------------------------:|
 |   Spheres far    |  Spheres near | spheres from the side | spheres from the top | 
+
+![foo][angles]
 
 ## Next Steps
 I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook2] out-of-order, but the spheres are taking too long to render to iterate quickly so my plans are to tackle performance bottlenecks. Roughly, this looks like:
@@ -60,13 +70,19 @@ I ~~am~~ was reading and following this [textbook] [and it's follow-up][textbook
   * [x] ~~Parallel Rust implementation?~~
   * [ ] Texture mapping
     * [x] Move reflectance/refractance out of sphere.h and into the general primative interface
-    * [ ] Add texture to materials classes
-    * [ ] Add texture parsing to obj_parser
+    * [x] Add texture to materials classes
+    * [x] Add texture parsing to obj_parser
+    * [ ] Add texture that takes as input a file and maps it to an object
   * [ ] Improve obj_parser
+    * [ ] Split into header and cc files
     * [ ] Have it generate separate meshes for each named object
   * [ ] Coordinate system transformations for meshes (so not everything is at the centre)
+  * [ ] Add colour remix thing to meshes so I can render many colourful horses
   * [ ] Add more complex features to mesh rendering (like vertex normals)
     * [ ] Deprecate all shapes which are not triangle
+  * [ ] Improvements to BVH
+    * [ ] BVH uses triangle centroids rather than triangle bound boxes
+    * [ ] BVH can traverse using Morton Curve
 
 ### Files
 The files in `src/examples` act as "checkpoints" along the journey to render 1001 spheres:
@@ -83,7 +99,7 @@ The files in `src/examples` act as "checkpoints" along the journey to render 100
 - [rt10] renders all three materials in one scene
 - [rt11] does the same with a slighly more abnormal sphere distribution
 - [rtfinal] generates 900 little spheres and 2 big ones
-- [rt12] generates a scene with a horse and two spheres
+- [rt12] generates a scene with a horse and three spheres. The floor has a check texture.
 
 The spheres will be improving.
 
@@ -103,6 +119,8 @@ The spheres will be improving.
 [out9_glass_on_metal]: out/rt9_highfidelity_onesphere.png
 [out10]:          out/rt10_no_reflectance.jpg
 [outfinal]:          out/rtfinal.png
+[outrt12]:         out/rt12-horse-with-balls.png
+[angles]:          out/horses-dbg.png
 [rt1]:             src/examples/ray-tracing1.cc
 [rt2]:             src/examples/ray-tracing2.cc
 [rt3]:             src/examples/ray-tracing3.cc
@@ -117,6 +135,7 @@ The spheres will be improving.
 [rt10]:            src/examples/ray-tracing10.cc
 [rt11]:            src/examples/ray-tracing11.cc
 [rtfinal]:         src/examples/ray-tracingfinal.cc
+[rt12]:            src/examples/ray-tracing12.cc
 [textbook]:        https://raytracing.github.io/books/RayTracingInOneWeekend.html
 [textbook2]:       https://raytracing.github.io/books/RayTracingTheNextWeek.html
 [debugexampleBVH]:    out/rt11-dbgcolour-bvh.jpg
