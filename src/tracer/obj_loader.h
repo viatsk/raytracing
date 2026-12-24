@@ -8,10 +8,10 @@
 #include <stdio.h>
 #include <unordered_map>
 
-// struct mesh_info {
-//   std::string name = "unknown";
-//   int num_vertices = 0;
-// };
+struct mesh_info {
+  std::string name = "unknown";
+  int num_vertices = 0;
+};
 
 
 // Helper function checks mesh-relative indicies and corrects for
@@ -28,7 +28,7 @@ class obj_loader {
     std::unordered_map<std::string, texture> texture_map;
     FILE* file_ptr = fopen(filename.c_str(), "r");
     if (!file_ptr) {
-      std::cerr << "Error opening " << filename << "\n";
+      std::cerr << "Error opening texture: " << filename << "\n";
       return {};
     }
     char line[512];
@@ -58,7 +58,7 @@ class obj_loader {
   std::optional<mesh> mesh_from_file(const std::string& filename) {
     FILE* file_ptr = fopen(filename.c_str(), "r");
     if (!file_ptr) {
-      std::cerr << "Error opening " << filename << "\n";
+      std::cerr << "Error opening object: " << filename << "\n";
       return {};
     }
     auto obj_path = std::filesystem::path(filename).parent_path();
@@ -73,8 +73,9 @@ class obj_loader {
     // First pass counts the number of each kind of vertex info
     // so that we only allocate the size of the vectors once.
     // TODO: Count the number of objects and the mtllibs
-    // std::vector<struct_info> objects;
+    std::vector<mesh_info> objects;
     std::unordered_map<std::string, texture> all_textures;
+    std::string current_name;
     char namebuff[64];
     while(fgets(line, sizeof(line), file_ptr)) {
       const char* p = line;
@@ -92,36 +93,58 @@ class obj_loader {
         }
       }
 
-      if (sscanf(p, "o %63[^\r\n]", namebuff) == 1) {
-        // TODO: Set up the structures we need to make
-        // multiple meshes
+      if (sscanf(p, "%*1[og] %63[^\r\n]", namebuff) == 1) {
+        // If we have a set current name, add the data to
+        // objects vec and reset counts.
+        if (!current_name.empty()) {
+          objects.push_back({current_name, num_vertices});
+          num_vertices = 0;
+        }
+        current_name = namebuff;
       }
 
-      if (strncmp(p, "v", 1) == 0) {
+      if (strncmp(p, "v ", 2) == 0) {
         num_vertices++;
       }
       // TODO: Also count vertex normals and vertex textures.
     }
 
+    if (!current_name.empty()) {
+      objects.push_back({current_name, num_vertices});
+      num_vertices = 0;
+    }
+
+    // TODO: Add a special looped version that will
+    // parse out every mesh in objects vector.
+    // for (const auto& x : objects) {
+    //   std::cerr << x.name << " " << x.num_vertices << "\n";
+    // }
+
     std::vector<point3> verticies;
     verticies.reserve(num_vertices);
     std::vector<int_triplet> triangles;
-
+    std::vector<std::string> textures;
     rewind(file_ptr);
 
+    std::string current_texture; // used for faces
     // Second pass populates the vertex and triangle sets.
     while(fgets(line, sizeof(line), file_ptr)) {
       const char* strp = line;
       while (*strp == ' ' || *strp == '\t') {
         ++strp;
       }
-      if (strncmp(strp, "v", 1) == 0) {
+      if (strncmp(strp, "v ", 2) == 0) {
         double x, y, z;
         sscanf(strp, "v %lf %lf %lf", &x, &y, &z);
         verticies.emplace_back(x, y, z);
         // std::cerr << "adding vertices " << x << " " << y << " " << z << "\n";
       }
-      if (strncmp(strp, "f", 1) == 0) {
+      if (strncmp(strp, "usemtl ", 7) == 0) {
+        char texture_name_buf[256];
+        sscanf(strp, "usemtl %255[^\r\n]", texture_name_buf);
+        current_texture = texture_name_buf;
+      }
+      if (strncmp(strp, "f ", 2) == 0) {
         const char* p = strp + 2; // Start right after "f"
         char vertex_string[64];
         int chars_read = 0;
@@ -150,6 +173,7 @@ class obj_loader {
             previous_vertex = current_vertex;
           } else {
             triangles.emplace_back(first_vertex, previous_vertex, current_vertex);
+            textures.emplace_back(current_texture);
             // std::cerr << "adding triplet " << first_vertex << " " << previous_vertex << " " << current_vertex << "\n";
             previous_vertex = current_vertex;
           } 
@@ -161,7 +185,7 @@ class obj_loader {
     }
 
     fclose(file_ptr);
-    return mesh(verticies, triangles);
+    return mesh(verticies, triangles, textures, all_textures);
   }
 
 };

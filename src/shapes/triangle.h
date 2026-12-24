@@ -58,7 +58,7 @@ class triangle {
     hit.t = t;
     hit.normal = normal_san_tri(r, normal);
     hit.inner_face = (hit.normal != normal) ? true : false;
-    auto [atten, scatter] = triangle_mesh_->get_mat().scatter(r, hit);
+    auto [atten, scatter] = triangle_mesh_->get_mat(triangle_index_).scatter(r, hit);
     hit.attenuation = atten;
     hit.scattered = scatter;
     hit.num_hit_tests = 1;

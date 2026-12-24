@@ -4,8 +4,10 @@
 #include "tracer/material.h"
 #include "tracer/vec3.h"
 
-#include <vector>
+#include <cassert>
 #include <tuple>
+#include <unordered_map>
+#include <vector>
 
 using vertex_triplet = std::tuple<const point3&, const point3&, const point3&>;
 using int_triplet = std::tuple<int, int, int>;
@@ -21,9 +23,18 @@ class mesh {
   : num_vertices_(vertices.size()),
   num_triangles_(triangles.size()),
   vertices_(std::move(vertices)),
+  triangles_(std::move(triangles)) {}
+
+
+  mesh(std::vector<point3> vertices, std::vector<int_triplet> triangles, std::vector<std::string> textures, std::unordered_map<std::string, texture> all_textures)
+  : num_vertices_(vertices.size()),
+  num_triangles_(triangles.size()),
+  vertices_(std::move(vertices)),
   triangles_(std::move(triangles)),
-  mat_(lambertian(green)) { // TODO: Have a logical default
+  textures_(std::move(textures)),
+  all_textures_(std::move(all_textures)) { // TODO: Have a logical default
     // TODO: Add vertex normals
+    assert(textures.size() == triangles.size());
   }
 
   // TODO: Condense triangle-index representation. 
@@ -35,8 +46,17 @@ class mesh {
     return {vertices_[ix], vertices_[iy], vertices_[iz]};
   }
 
-  material get_mat() {
-    return mat_;
+  // TODO: This function could be nicer
+  material get_mat(int triangle_index) {
+    if (textures_.size() == 0 ) {
+      return lambertian((colour(green)));
+    }
+    auto key = textures_[triangle_index];
+    auto it = all_textures_.find(key);
+    if (it == all_textures_.end()) {
+      return lambertian((colour(green)));
+    }
+    return lambertian(it->second);
   }
 
   int num_triangles() {
@@ -48,7 +68,8 @@ class mesh {
   int num_vertices_;
   std::vector<point3> vertices_;
   std::vector<int_triplet> triangles_;
-  material mat_;
+  std::vector<std::string> textures_;
+  std::unordered_map<std::string, texture> all_textures_;
 };
 
 #endif
