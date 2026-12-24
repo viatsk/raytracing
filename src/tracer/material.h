@@ -17,7 +17,8 @@ concept HasScatterInterface = requires(T t) {
     { t.scatter(std::declval<const ray&>(), std::declval<const hit_record&>()) } -> std::same_as<std::tuple<colour, ray>>;
 };
 
-vec3 reflect(const vec3& v, const vec3& n) {
+// TODO: Remove inline (clean up #includes)
+inline vec3 reflect(const vec3& v, const vec3& n) {
     // This assumes the normal n is a unit vector.
     // If it wasn't, we need to divide the dot prod by length(n).
     return v - 2*dot(v,n)*n;

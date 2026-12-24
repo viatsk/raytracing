@@ -9,6 +9,12 @@
 
 constexpr float epsilon = 0; // std::numeric_limits<float>::epsilon();
 
+// TODO: Remove inline (clean up #includes)
+inline vec3 normal_san_tri(const ray& r, const vec3& outward_normal) {
+    return (dot(r.direction(), outward_normal) < 0) ? outward_normal : -outward_normal;
+}
+
+
 class triangle {
  public:
   triangle(mesh &triangle_mesh, int triangle_index) : triangle_mesh_(&triangle_mesh), triangle_index_(triangle_index) {}
@@ -50,7 +56,7 @@ class triangle {
     hit_record hit;
     hit.p = r.at(t);
     hit.t = t;
-    hit.normal = normal_san(r, normal);
+    hit.normal = normal_san_tri(r, normal);
     hit.inner_face = (hit.normal != normal) ? true : false;
     auto [atten, scatter] = triangle_mesh_->get_mat().scatter(r, hit);
     hit.attenuation = atten;
