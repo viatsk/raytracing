@@ -2,9 +2,10 @@
 #define OBJ_LOADER_H
 
 #include "shapes/mesh.h"
-#include <cstring>
-#include <stdio.h>
 
+#include <cstring>
+#include <filesystem>
+#include <stdio.h>
 #include <unordered_map>
 
 // struct mesh_info {
@@ -60,11 +61,12 @@ class obj_loader {
       std::cerr << "Error opening " << filename << "\n";
       return {};
     }
-    return mesh_from_file_ptr(file_ptr);
+    auto obj_path = std::filesystem::path(filename).parent_path();
+    return mesh_from_file_ptr(file_ptr, obj_path);
   }
 
   // TODO: Make faster with fread + std::from_chars
-  mesh mesh_from_file_ptr(FILE* file_ptr) {
+  mesh mesh_from_file_ptr(FILE* file_ptr, const std::filesystem::path& obj_path = "") {
     int num_vertices = 0;
 
     char line[1024];
@@ -84,7 +86,8 @@ class obj_loader {
         p += 7; // Skip "mtllib "
         int chars_read = 0;
         while (sscanf(p, "%255s%n", namebuff, &chars_read) == 1) {
-          all_textures.merge(textures_from_file(namebuff));
+          std::filesystem::path mtl_filename = obj_path / namebuff;
+          all_textures.merge(textures_from_file(mtl_filename.string()));
           p += chars_read; // Advance pointer to the next filename
         }
       }
