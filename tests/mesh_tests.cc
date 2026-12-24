@@ -68,13 +68,20 @@ TEST(MeshTest, QuadWithTexturesAndNormals) {
   ASSERT_EQ(m.value().num_triangles(), 16);
 }
 
-
 TEST(MeshTest, ComplexFile) {
   obj_loader loader;
   auto m = loader.mesh_from_file("obj/horse2.obj");
   ASSERT_TRUE(m.has_value());
   ASSERT_EQ(m.value().num_triangles(), 988);
 }
+
+// TODO: Make this kind of thing work!
+// TEST(MeshTest, ManyObjPerFile) {
+//   obj_loader loader;
+//   auto m = loader.mesh_from_file("obj/many_animals.obj");
+//   ASSERT_TRUE(m.has_value());
+//   ASSERT_EQ(m.value().num_triangles(), 988);
+// }
 
 TEST(MeshTest, TextureTest) {
   obj_loader loader;
