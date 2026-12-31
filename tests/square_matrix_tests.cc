@@ -21,4 +21,15 @@ TEST(SquareMatrixTest, VariablePacking) {
   ASSERT_EQ(numbers[1][2], 6);
 }
 
+TEST(SquareMatrixTest, FromArrayMatrix){
+  constexpr float m[2][2] = {{5, 7}, {13, 21}};
+  square_matrix matrix = square_matrix<2>(m);
+
+  for (int i = 0; i < 2; ++i) {
+    for (int j = 0; j < 2; ++j) {
+      ASSERT_EQ(matrix[i][j], m[i][j]);
+    }
+  }
+}
+
 
