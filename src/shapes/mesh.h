@@ -2,6 +2,7 @@
 #define MESH_H
 
 #include "tracer/material.h"
+#include "tracer/transform.h"
 #include "tracer/vec3.h"
 
 #include <cassert>
@@ -61,6 +62,13 @@ class mesh {
 
   int num_triangles() {
     return num_triangles_;
+  }
+
+  // TODO: Make this functional
+  void add_transform(const transform &transform) {
+    for (point3 &point : vertices_) {
+      point = transform(point);
+    }
   }
 
  private:

@@ -38,6 +38,7 @@ set ( UTILS
 
 set ( UTILS2 
   src/tracer/square_matrix.h
+  src/tracer/transform.h
 )
 
 set ( PROJ_MATRIX_CAMERA

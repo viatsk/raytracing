@@ -25,13 +25,13 @@ class square_matrix {
 
   template <typename... Args>
   square_matrix(float v, Args... args) {
-           static_assert(1 + sizeof...(Args) == N * N,
-                         "Incorrect number of values provided to SquareMatrix constructor");
-           init<N>(m, 0, 0, v, args...);
+    static_assert(1 + sizeof...(Args) == N * N,
+                  "Incorrect number of values provided to square_matrix constructor");
+    init<N>(m, 0, 0, v, args...);
   }
 
-  square_matrix zero_matrix() {
-    return generate([](int, int) { return 0; });
+  square_matrix(const float (&mat)[N][N]) {
+    generate_matrix([&mat](int i, int j) { return mat[i][j];});
   }
 
   const float* operator[](int i) const { return m[i]; }
