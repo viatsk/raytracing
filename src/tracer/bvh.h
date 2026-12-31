@@ -4,8 +4,9 @@
 #include "tracer/bounds3.h"
 #include "shapes/hittable.h"
 
-#include <memory>
+#include <algorithm>
 #include <cassert>
+#include <memory>
 
 constexpr int kNumBuckets = 4;
 const std::vector<colour> debug_palette = {red, green, blue};
