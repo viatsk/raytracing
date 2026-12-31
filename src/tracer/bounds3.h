@@ -135,7 +135,8 @@ class bounds3 {
     // If the extrema are inversed, then this isnt a valid hit
     // TODO: This may need to be <= max(largest_tmin, 0) if
     // the intersection point is behind the ray?
-    if (smallest_tmax <= largest_tmin) {
+    // TODO: Should this be smallest_tmax <= largest_tmin or < ?
+    if (smallest_tmax < largest_tmin) {
       return {};
     }
     
