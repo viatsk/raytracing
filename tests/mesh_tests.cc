@@ -85,7 +85,7 @@ TEST(MeshTest, ComplexFile) {
 
 TEST(MeshTest, TextureTest) {
   obj_loader loader;
-  std::unordered_map<std::string, texture> texts = loader.textures_from_file("obj/horse2.mtl");
+  std::unordered_map<std::string, texture> texts = loader.textures_from_file("obj/Horse.mtl");
 
   ASSERT_EQ(texts.size(), 3);
   for (const auto& mat_name : {"Black", "Fell", "PferdBrown"}) {
