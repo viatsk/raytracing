@@ -36,6 +36,10 @@ set ( UTILS
   src/tracer/texture.h
 )
 
+set ( UTILS2 
+  src/tracer/square_matrix.h
+)
+
 set ( PROJ_MATRIX_CAMERA
   src/tracer/camera.h
 )
@@ -79,6 +83,8 @@ target_link_libraries(rtfinal PRIVATE Threads::Threads)
 
 # Adding new shapes :) 
 add_executable(rt12            ${UTILS} src/examples/ray-tracing12.cc)
+# Advanced utilities: Moving shapes around
+add_executable(rt13            ${UTILS} ${UTILS2} src/examples/ray-tracing13.cc)
 
 
 # Unit testing CMAKE part
@@ -96,6 +102,7 @@ set(TEST_SOURCES
   tests/bound3_tests.cc
   tests/bvh_tests.cc
   tests/mesh_tests.cc
+  tests/square_matrix_tests.cc
 )
 
 add_executable(unit_tests 
