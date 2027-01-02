@@ -31,29 +31,23 @@ class transform {
   square_matrix<4> matrix_;
 };
 
-// TODO: Clean up.
 transform translate(vec3 delta) {
-  // square_matrix inverse(1, 0, 0, -delta.x.(),
-  //                      0, 1, 0, -delta.y.(),
-  //                      0, 0, 1, -delta.z.(),
-  //                      0, 0, 0, 1);
-  square_matrix<4> thingy(1, 0, 0, delta.x(),
-                       0, 1, 0, delta.y(),
-                       0, 0, 1, delta.z(),
-                       0, 0, 0, 1);
-  return transform(thingy);
-  // return transform({{1, 0, 0, delta.x()},
-  //                   {0, 1, 0, delta.y()},
-  //                   {0, 0, 1, delta.z()},
-  //                   {0, 0, 0, 1}});
+  return transform({{1, 0, 0, delta.x()},
+                    {0, 1, 0, delta.y()},
+                    {0, 0, 1, delta.z()},
+                    {0, 0, 0, 1}});
 }
 
-  transform scale(float x, float y, float z){
-    return transform({{x, 0, 0, 0},
-                     {0, y, 0, 0},
-                     {0, 0, z, 0},
-                     {0, 0, 0, 1}});
-  }
+transform scale(float x) {
+  return scale(x, x, x);
+}
+
+transform scale(float x, float y, float z){
+  return transform({{x, 0, 0, 0},
+                    {0, y, 0, 0},
+                    {0, 0, z, 0},
+                    {0, 0, 0, 1}});
+}
 
 #endif
 
